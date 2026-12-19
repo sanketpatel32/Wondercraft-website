@@ -14,9 +14,39 @@
 
 ---
 
-Wondercraft is a sleek, professional web dashboard designed for server operations teams to collect system configuration checklists from clients, manage admin access levels, and track provisioning progress on a high-tech visual diagnostics timeline. 
+Wondercraft collects server configuration requests. Administrators build checklists, share forms with clients and update the status of submissions. Clients can return with a tracking token to check progress.
 
-Built with a premium **Cyber Cyan dark-mode theme**, the interface features glassmorphism, glowing accents, and fluid transitions to deliver a state-of-the-art console experience.
+## Local setup
+
+Use Node.js 24, npm and a local MongoDB server. From the repository root, run the following in Bash.
+
+```shell
+npm ci
+cp .env.example .env.local
+```
+
+Edit the private copy of the [environment template](.env.example) in the project root. In PowerShell, run `npm ci` and copy the template with `Copy-Item .env.example .env.local`.
+
+| Setting | What to enter |
+| --- | --- |
+| `MONGODB_URI` | Use an isolated database for development. Check the target before running setup. |
+| `JWT_SECRET` | A unique random session secret. Set the same value for every instance of this app. |
+| `SEED_ADMIN_EMAIL` | Email address for the first superadmin. |
+| `SEED_ADMIN_PASSWORD` | A unique password of at least 12 characters and at most 72 UTF-8 bytes. |
+
+Generate the session secret locally with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"`. Keep the result private. Next.js expands dollar signs in environment files. Escape a literal dollar sign in a password with a backslash.
+
+Run `npm run db:seed` once to create the first superadmin. This command uses Next.js environment loading in development mode by default. Shell variables take precedence over file values. If a superadmin already exists, the command leaves that account unchanged. Remove both seed variables from the environment after setup.
+
+Start the app with `npm run dev` and sign in at [the local login page](http://localhost:3000/login). Create a form, submit it with sample data and use the returned token on the [tracking page](http://localhost:3000/track-status).
+
+### Existing installations
+
+Set a private `JWT_SECRET` before updating. The built-in fallback is gone. Changing the key invalidates existing sessions. If an earlier setup used the bundled administrator credentials, replace them through your authorized account management process. Running the seed command again will not reset an account.
+
+### Checks
+
+Run `npm test` and `npm run typecheck`. The tests mock database writes and exercise session signing and dashboard redirects locally. Run `npm run lint` to check the full project.
 
 ---
 

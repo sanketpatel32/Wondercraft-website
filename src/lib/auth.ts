@@ -1,9 +1,11 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 
-const JWT_SECRET = new TextEncoder().encode(
-  process.env.JWT_SECRET || "super_secret_cyan_server_management_jwt_key_at_least_32_chars"
-);
+function signingKey() {
+  const secret = process.env.JWT_SECRET;
+  if (!secret?.trim()) throw new Error("JWT_SECRET is required");
+  return new TextEncoder().encode(secret);
+}
 
 export async function hashPassword(password: string): Promise<string> {
   return bcrypt.hash(password, 10);
@@ -18,12 +20,12 @@ export async function signJWT(payload: { id: string; email: string; role: string
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("24h")
-    .sign(JWT_SECRET);
+    .sign(signingKey());
 }
 
 export async function verifyJWT(token: string) {
   try {
-    const { payload } = await jwtVerify(token, JWT_SECRET);
+    const { payload } = await jwtVerify(token, signingKey(), { algorithms: ["HS256"] });
     return payload as { id: string; email: string; role: string };
   } catch {
     return null;

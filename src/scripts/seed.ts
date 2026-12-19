@@ -1,57 +1,41 @@
+import { loadEnvConfig } from "@next/env";
 import mongoose from "mongoose";
-import fs from "fs";
-import bcrypt from "bcryptjs";
-import User from "../models/user";
+import { seedAdmin } from "./seed-admin";
 
-const envPath = ".env";
+loadEnvConfig(process.cwd(), process.env.NODE_ENV !== "production");
 
 async function seed() {
-  let uri = process.env.MONGODB_URI || "";
+  const uri = process.env.MONGODB_URI;
   if (!uri) {
-    try {
-      if (fs.existsSync(envPath)) {
-        const envContent = fs.readFileSync(envPath, "utf-8");
-        const match = envContent.match(/^MONGODB_URI=(.+)$/m);
-        if (match) {
-          uri = match[1].trim();
-        }
-      }
-    } catch (err) {
-      console.warn("Could not read .env file:", err);
-    }
-  }
-
-  if (!uri) {
-    console.error("❌ MONGODB_URI is not defined in process.env or .env file!");
-    process.exit(1);
+    console.error("Set MONGODB_URI before seeding.");
+    process.exitCode = 1;
+    return;
   }
 
   try {
-    console.log("Connecting to database to seed Super Admin...");
     await mongoose.connect(uri);
-    
-    const hashedPassword = await bcrypt.hash("AdminPassword123!", 10);
-    
-    const superAdmin = await User.findOneAndUpdate(
-      { role: "superadmin" },
-      {
-        name: "Super Admin",
-        email: "admin@wondercraft.com",
-        password: hashedPassword,
-        status: "active",
-      },
-      { new: true, upsert: true }
-    );
-    
-    console.log("✅ Super Admin upserted successfully in MongoDB!");
-    console.log("Email:", superAdmin.email);
-    console.log("Role:", superAdmin.role);
-    
+  } catch {
+    console.error("Database connection failed. Check MONGODB_URI and server availability.");
+    process.exitCode = 1;
+    return;
+  }
+
+  try {
+    const created = await seedAdmin(process.env.SEED_ADMIN_EMAIL, process.env.SEED_ADMIN_PASSWORD);
+    console.log(created ? "Superadmin created." : "A superadmin already exists. No changes made.");
+  } catch (error) {
+    if (error instanceof mongoose.mongo.MongoServerError && error.code === 11000) {
+      console.error("The seed email is already in use.");
+    } else {
+      console.error("Setup failed. Check the seed email, password requirements and database write access.");
+    }
+    process.exitCode = 1;
+  } finally {
     await mongoose.disconnect();
-  } catch (err: any) {
-    console.error("❌ Seeding failed:", err.message || err);
-    process.exit(1);
   }
 }
 
-seed();
+seed().catch(() => {
+  console.error("Setup could not finish. Check the database connection.");
+  process.exitCode = 1;
+});

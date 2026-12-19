@@ -5,18 +5,26 @@ import { comparePassword, signJWT } from "@/lib/auth";
 
 export async function POST(request: Request) {
   try {
-    await connectToDatabase();
-    const { email, password } = await request.json();
+    const { email, password } = (await request.json().catch(() => null)) ?? {};
 
-    if (!email || !password) {
+    if (typeof email !== "string" || !email.trim() || typeof password !== "string" || !password) {
       return NextResponse.json(
         { error: "Email and password are required" },
         { status: 400 }
       );
     }
 
+    await connectToDatabase();
     const user = await User.findOne({ email: email.toLowerCase().trim() });
     if (!user) {
+      return NextResponse.json(
+        { error: "Invalid credentials" },
+        { status: 401 }
+      );
+    }
+
+    const isMatch = await comparePassword(password, user.password || "");
+    if (!isMatch) {
       return NextResponse.json(
         { error: "Invalid credentials" },
         { status: 401 }
@@ -27,14 +35,6 @@ export async function POST(request: Request) {
       return NextResponse.json(
         { error: "Your account is paused. Access denied." },
         { status: 403 }
-      );
-    }
-
-    const isMatch = await comparePassword(password, user.password || "");
-    if (!isMatch) {
-      return NextResponse.json(
-        { error: "Invalid credentials" },
-        { status: 401 }
       );
     }
 
@@ -64,9 +64,9 @@ export async function POST(request: Request) {
     });
 
     return response;
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: error.message || "An error occurred during login" },
+      { error: "An error occurred during login" },
       { status: 500 }
     );
   }
