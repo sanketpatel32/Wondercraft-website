@@ -1,10 +1,12 @@
 import { strict as assert } from "node:assert";
 import { randomUUID } from "node:crypto";
 import { test } from "node:test";
+import mongoose from "mongoose";
 import { NextRequest } from "next/server";
 import { comparePassword, signJWT, verifyJWT } from "../src/lib/auth";
 import User from "../src/models/user";
 import { POST } from "../src/app/api/auth/login/route";
+import { POST as submitForm } from "../src/app/api/forms/[id]/submit/route";
 import { proxy } from "../src/proxy";
 import { seedAdmin } from "../src/scripts/seed-admin";
 
@@ -61,4 +63,20 @@ test("login rejects malformed input before opening a database connection", async
     const response = await POST(new Request("https://app.example/api/auth/login", { method: "POST", body }));
     assert.equal(response.status, 400);
   }
+});
+
+test("form submissions keep database failures out of public responses", async (t) => {
+  const connect = t.mock.method(mongoose, "connect", async () => {
+    throw new Error("internal database details");
+  });
+  const response = await submitForm(
+    new Request("https://app.example/api/forms/example/submit", {
+      method: "POST",
+      body: JSON.stringify({ answers: {} }),
+    }),
+    { params: Promise.resolve({ id: "example" }) }
+  );
+  assert.equal(connect.mock.callCount(), 1);
+  assert.equal(response.status, 500);
+  assert.deepEqual(await response.json(), { error: "Server Error" });
 });

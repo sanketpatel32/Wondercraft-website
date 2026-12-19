@@ -1,6 +1,6 @@
+import Image from "next/image";
 import React from "react";
 import { FormFiller } from "@/components/FormFiller";
-import { ShieldAlert } from "lucide-react";
 
 export default async function PublicFormPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -12,7 +12,7 @@ export default async function PublicFormPage({ params }: { params: Promise<{ id:
 
       <div className="mx-auto w-full max-w-xl flex items-center justify-between mb-8 border-b border-zinc-900 pb-4 relative z-10">
         <div className="flex items-center gap-2">
-          <img src="/wondercraft.png" alt="Wondercraft Logo" className="w-7 h-7 object-contain rounded drop-shadow-[0_0_8px_rgba(6,182,212,0.2)]" />
+          <Image src="/wondercraft.png" alt="Wondercraft Logo" width={28} height={28} unoptimized className="w-7 h-7 object-contain rounded drop-shadow-[0_0_8px_rgba(6,182,212,0.2)]" />
           <div>
             <h1 className="text-sm font-bold text-white tracking-wide uppercase">Wondercraft</h1>
             <p className="text-[9px] text-cyan-400 tracking-widest font-semibold uppercase">Data Collection Portal</p>

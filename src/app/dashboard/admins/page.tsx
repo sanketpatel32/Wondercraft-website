@@ -34,23 +34,29 @@ export default function AdminsPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
 
-  const fetchAdmins = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/admins");
-      if (!res.ok) throw new Error("Failed to fetch admins");
-      const data = await res.json();
-      setAdmins(data);
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const [revision, refresh] = React.useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
-    fetchAdmins();
-  }, []);
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      try {
+        const res = await fetch("/api/admins", { signal });
+        if (!res.ok) throw new Error("Failed to fetch admins");
+        const data = await res.json();
+        if (signal.aborted) return;
+        setAdmins(data);
+      } catch (err) {
+        if (signal.aborted) return;
+        setError(err instanceof Error && err.message ? err.message : "An error occurred");
+      } finally {
+        if (!signal.aborted) setIsLoading(false);
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [revision]);
 
   const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,9 +80,9 @@ export default function AdminsPage() {
       setName("");
       setEmail("");
       setPassword("");
-      fetchAdmins();
-    } catch (err: any) {
-      setError(err.message);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     }
   };
 
@@ -101,9 +107,9 @@ export default function AdminsPage() {
       setEmail("");
       setPassword("");
       setCurrentAdmin(null);
-      fetchAdmins();
-    } catch (err: any) {
-      setError(err.message);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     }
   };
 
@@ -121,9 +127,9 @@ export default function AdminsPage() {
       if (!res.ok) throw new Error(data.error || "Failed to update status");
 
       setSuccess(`Admin successfully ${newStatus === "active" ? "activated" : "paused"}!`);
-      fetchAdmins();
-    } catch (err: any) {
-      setError(err.message);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     }
   };
 
@@ -137,9 +143,9 @@ export default function AdminsPage() {
       if (!res.ok) throw new Error(data.error || "Failed to delete admin");
 
       setSuccess("Admin deleted successfully!");
-      fetchAdmins();
-    } catch (err: any) {
-      setError(err.message);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     }
   };
 

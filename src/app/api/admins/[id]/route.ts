@@ -68,8 +68,8 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
         status: admin.status,
       },
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }
 
@@ -88,7 +88,7 @@ export async function DELETE(request: Request, { params }: { params: Promise<{ i
     }
 
     return NextResponse.json({ message: "Admin deleted successfully" });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }

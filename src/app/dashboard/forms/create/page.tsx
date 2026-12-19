@@ -182,8 +182,8 @@ export default function CreateFormPage() {
 
       router.push("/dashboard/forms");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     } finally {
       setIsSubmitting(false);
     }
@@ -422,7 +422,7 @@ export default function CreateFormPage() {
                                       value={q.type}
                                       onChange={(e) =>
                                         updateQuestion(q.id, {
-                                          type: e.target.value as any,
+                                          type: e.target.value as QuestionConfig["type"],
                                           options: ["dropdown", "radio", "checkbox"].includes(e.target.value)
                                             ? q.options.length === 0
                                               ? ["Option 1"]
@@ -540,7 +540,7 @@ export default function CreateFormPage() {
                 </div>
                 <div className="space-y-1">
                   <p className="text-zinc-400 text-sm font-semibold">No fields configured</p>
-                  <p className="text-zinc-500 text-xs max-w-xs mx-auto">Create dynamic checklist items. Press "Add Canvas Field" to define data collection elements.</p>
+                  <p className="text-zinc-500 text-xs max-w-xs mx-auto">Create dynamic checklist items. Press &quot;Add Canvas Field&quot; to define data collection elements.</p>
                 </div>
                 <Button
                   type="button"

@@ -14,7 +14,7 @@ interface FormItem {
   _id: string;
   title: string;
   description: string;
-  questions: any[];
+  questions: unknown[];
   createdBy: {
     name: string;
     email: string;
@@ -29,23 +29,29 @@ export default function FormsPage() {
   const [error, setError] = useState("");
   const [copiedId, setCopiedId] = useState("");
 
-  const fetchForms = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch("/api/forms");
-      if (!res.ok) throw new Error("Failed to fetch forms");
-      const data = await res.json();
-      setForms(data);
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
+  const [revision, refresh] = React.useReducer((n: number) => n + 1, 0);
 
   useEffect(() => {
-    fetchForms();
-  }, []);
+    const controller = new AbortController();
+    const { signal } = controller;
+    async function load() {
+      try {
+        const res = await fetch("/api/forms", { signal });
+        if (!res.ok) throw new Error("Failed to fetch forms");
+        const data = await res.json();
+        if (signal.aborted) return;
+        setForms(data);
+      } catch (err) {
+        if (signal.aborted) return;
+        setError(err instanceof Error && err.message ? err.message : "An error occurred");
+      } finally {
+        if (!signal.aborted) setIsLoading(false);
+      }
+    }
+
+    void load();
+    return () => controller.abort();
+  }, [revision]);
 
   const toggleStatus = async (form: FormItem) => {
     try {
@@ -55,9 +61,9 @@ export default function FormsPage() {
         body: JSON.stringify({ isActive: !form.isActive }),
       });
       if (!res.ok) throw new Error("Failed to toggle form state");
-      fetchForms();
-    } catch (err: any) {
-      setError(err.message);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     }
   };
 
@@ -66,9 +72,9 @@ export default function FormsPage() {
     try {
       const res = await fetch(`/api/forms/${id}`, { method: "DELETE" });
       if (!res.ok) throw new Error("Failed to delete form");
-      fetchForms();
-    } catch (err: any) {
-      setError(err.message);
+      refresh();
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     }
   };
 

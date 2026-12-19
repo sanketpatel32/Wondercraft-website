@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import { PageWrapper } from "@/components/PageWrapper";
 import { DashboardHeader } from "@/components/DashboardHeader";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
@@ -15,7 +15,7 @@ import { List, Eye, FileSpreadsheet, Check, Copy } from "lucide-react";
 interface SubmissionItem {
   _id: string;
   token: string;
-  answers: Record<string, any>;
+  answers: Record<string, unknown>;
   status: "pending" | "in-progress" | "completed" | "rejected";
   createdAt: string;
 }
@@ -28,7 +28,6 @@ interface FormItem {
 }
 
 export default function SubmissionsPage() {
-  const router = useRouter();
   const params = useParams();
   const formId = params.id as string;
 
@@ -41,29 +40,31 @@ export default function SubmissionsPage() {
 
   const [selectedSubmission, setSelectedSubmission] = useState<SubmissionItem | null>(null);
 
-  const fetchSubmissions = async () => {
-    setIsLoading(true);
-    try {
-      const res = await fetch(`/api/forms/${formId}/submissions`);
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Failed to fetch submissions");
-      
-      setForm(data.form);
-      setSubmissions(data.submissions);
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (formId) {
-      fetchSubmissions();
+    if (!formId) return;
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function load() {
+      try {
+        const res = await fetch(`/api/forms/${formId}/submissions`, { signal });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to fetch submissions");
+        if (signal.aborted) return;
+        setForm(data.form);
+        setSubmissions(data.submissions);
+      } catch (err) {
+        if (!signal.aborted) setError(err instanceof Error ? err.message : "An error occurred");
+      } finally {
+        if (!signal.aborted) setIsLoading(false);
+      }
     }
+
+    void load();
+    return () => controller.abort();
   }, [formId]);
 
-  const handleStatusChange = async (token: string, newStatus: string) => {
+  const handleStatusChange = async (token: string, newStatus: SubmissionItem["status"]) => {
     setError("");
     setSuccess("");
     try {
@@ -77,10 +78,10 @@ export default function SubmissionsPage() {
 
       setSuccess(`Ticket status updated to "${newStatus}"!`);
       setSubmissions((prev) =>
-        prev.map((sub) => (sub.token === token ? { ...sub, status: newStatus as any } : sub))
+        prev.map((sub) => (sub.token === token ? { ...sub, status: newStatus } : sub))
       );
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     }
   };
 
@@ -91,7 +92,7 @@ export default function SubmissionsPage() {
     });
   };
 
-  const getBadgeVariant = (status: string) => {
+  const getBadgeVariant = (status: string): React.ComponentProps<typeof Badge>["variant"] => {
     switch (status) {
       case "pending":
         return "yellow";
@@ -186,14 +187,14 @@ export default function SubmissionsPage() {
                         {new Date(sub.createdAt).toLocaleString()}
                       </TableCell>
                       <TableCell>
-                        <Badge variant={getBadgeVariant(sub.status) as any}>
+                        <Badge variant={getBadgeVariant(sub.status)}>
                           {sub.status}
                         </Badge>
                       </TableCell>
                       <TableCell>
                         <select
                           value={sub.status}
-                          onChange={(e) => handleStatusChange(sub.token, e.target.value)}
+                          onChange={(e) => handleStatusChange(sub.token, e.target.value as SubmissionItem["status"])}
                           className="px-2 py-1 bg-zinc-950 border border-zinc-800 text-xs font-semibold rounded text-zinc-300 outline-none cursor-pointer focus:border-cyan-500/50"
                         >
                           <option value="pending" className="bg-zinc-950 text-zinc-450">pending</option>
@@ -237,7 +238,7 @@ export default function SubmissionsPage() {
 
               <div className="space-y-3.5 max-h-[60vh] overflow-y-auto pr-1">
                 {form.questions.map((q) => {
-                  const ans = selectedSubmission.answers.get ? selectedSubmission.answers.get(q.id) : selectedSubmission.answers[q.id];
+                  const ans = selectedSubmission.answers[q.id];
                   return (
                     <div key={q.id} className="bg-zinc-950/40 p-3 rounded-lg border border-zinc-800/80">
                       <span className="text-xs font-bold text-cyan-400/80 block uppercase tracking-wider">
@@ -252,7 +253,7 @@ export default function SubmissionsPage() {
                               </Badge>
                             ))}
                           </div>
-                        ) : ans ? (
+                        ) : ans !== undefined && ans !== null && ans !== "" ? (
                           <span className="text-sm text-zinc-200 block font-mono bg-zinc-955 py-1 px-2 rounded border border-zinc-900 mt-1 whitespace-pre-wrap">
                             {String(ans)}
                           </span>

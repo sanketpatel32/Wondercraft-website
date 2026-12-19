@@ -4,7 +4,6 @@ import React, { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input, Textarea } from "@/components/ui/Input";
-import { Badge } from "@/components/ui/Badge";
 import { CheckCircle2, ShieldAlert, Copy, Check, UploadCloud } from "lucide-react";
 
 interface Question {
@@ -22,7 +21,7 @@ interface FormFillerProps {
 
 export function FormFiller({ formId, isDashboard = false }: FormFillerProps) {
   const [form, setForm] = useState<{ title: string; description: string; questions: Question[]; isActive?: boolean } | null>(null);
-  const [answers, setAnswers] = useState<Record<string, any>>({});
+  const [answers, setAnswers] = useState<Record<string, string | string[]>>({});
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [isLoading, setIsLoading] = useState(true);
   const [submitError, setSubmitError] = useState("");
@@ -30,14 +29,16 @@ export function FormFiller({ formId, isDashboard = false }: FormFillerProps) {
   const [isCopied, setIsCopied] = useState(false);
 
   useEffect(() => {
+    const controller = new AbortController();
     const fetchForm = async () => {
       try {
-        const res = await fetch(`/api/forms/${formId}`);
+        const res = await fetch(`/api/forms/${formId}`, { signal: controller.signal });
         if (!res.ok) throw new Error("Failed to load form details");
         const data = await res.json();
+        if (controller.signal.aborted) return;
         setForm(data);
         
-        const initialAnswers: Record<string, any> = {};
+        const initialAnswers: Record<string, string | string[]> = {};
         data.questions.forEach((q: Question) => {
           if (q.type === "checkbox") {
             initialAnswers[q.id] = [];
@@ -46,17 +47,19 @@ export function FormFiller({ formId, isDashboard = false }: FormFillerProps) {
           }
         });
         setAnswers(initialAnswers);
-      } catch (err: any) {
-        setSubmitError(err.message || "An error occurred");
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setSubmitError(err instanceof Error && err.message ? err.message : "An error occurred");
       } finally {
-        setIsLoading(false);
+        if (!controller.signal.aborted) setIsLoading(false);
       }
     };
-    fetchForm();
+    void fetchForm();
+    return () => controller.abort();
   }, [formId]);
 
-  const handleInputChange = (qId: string, value: any) => {
-    setAnswers({ ...answers, [qId]: value });
+  const handleInputChange = (qId: string, value: string | string[]) => {
+    setAnswers((current) => ({ ...current, [qId]: value }));
     if (errors[qId]) {
       const updatedErrors = { ...errors };
       delete updatedErrors[qId];
@@ -98,8 +101,8 @@ export function FormFiller({ formId, isDashboard = false }: FormFillerProps) {
       }
 
       setToken(data.token);
-    } catch (err: any) {
-      setSubmitError(err.message || "Server Error");
+    } catch (err) {
+      setSubmitError(err instanceof Error && err.message ? err.message : "Server Error");
     }
   };
 
@@ -192,7 +195,7 @@ export function FormFiller({ formId, isDashboard = false }: FormFillerProps) {
             variant="secondary"
             onClick={() => {
               setToken("");
-              const initialAnswers: Record<string, any> = {};
+              const initialAnswers: Record<string, string | string[]> = {};
               form.questions.forEach((q: Question) => {
                 if (q.type === "checkbox") {
                   initialAnswers[q.id] = [];

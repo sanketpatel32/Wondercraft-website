@@ -13,9 +13,9 @@ export async function POST() {
     });
     
     return response;
-  } catch (error: any) {
+  } catch {
     return NextResponse.json(
-      { error: error.message || "An error occurred during logout" },
+      { error: "An error occurred during logout" },
       { status: 500 }
     );
   }

@@ -28,7 +28,6 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       return NextResponse.json({ error: "Answers payload is missing" }, { status: 400 });
     }
 
-    const schemaShape: Record<string, z.ZodTypeAny> = {};
     const validationErrors: Record<string, string> = {};
 
     for (const question of form.questions) {
@@ -80,7 +79,7 @@ export async function POST(request: Request, { params }: { params: Promise<{ id:
       token: submission.token,
       submissionId: submission._id,
     }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }

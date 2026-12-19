@@ -3,7 +3,7 @@ import mongoose, { Schema, Document, Model } from "mongoose";
 export interface ISubmission extends Document {
   formId: mongoose.Types.ObjectId;
   submittedBy?: mongoose.Types.ObjectId;
-  answers: Map<string, any>;
+  answers: Map<string, unknown>;
   token: string;
   status: "pending" | "in-progress" | "completed" | "rejected";
   createdAt: Date;

@@ -1,18 +1,20 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import React, { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Badge } from "@/components/ui/Badge";
-import { Search, CheckCircle2, Terminal as TerminalIcon } from "lucide-react";
+import { Search, Terminal as TerminalIcon } from "lucide-react";
 import { PageWrapper } from "@/components/PageWrapper";
 import { motion } from "framer-motion";
 
 interface SubmissionData {
   _id: string;
   token: string;
-  answers: Record<string, any>;
+  answers: Record<string, unknown>;
   status: "pending" | "in-progress" | "completed" | "rejected";
   createdAt: string;
 }
@@ -53,8 +55,8 @@ export default function TrackStatusPage() {
 
       setSubmission(data.submission);
       setForm(data.form);
-    } catch (err: any) {
-      setError(err.message || "An error occurred");
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "An error occurred");
     } finally {
       setIsLoading(false);
     }
@@ -144,18 +146,18 @@ export default function TrackStatusPage() {
 
       {/* Brand Header */}
       <div className="mx-auto w-full max-w-3xl flex items-center justify-between mb-6 border-b border-zinc-900/80 pb-4 relative z-10 flex-shrink-0">
-        <a href="/" className="flex items-center gap-3 cursor-pointer group">
-          <img src="/wondercraft.png" alt="Wondercraft Logo" className="w-8 h-8 object-contain rounded-lg drop-shadow-[0_0_8px_rgba(6,182,212,0.4)] group-hover:scale-105 transition-transform duration-200" />
+        <Link href="/" className="flex items-center gap-3 cursor-pointer group">
+          <Image src="/wondercraft.png" alt="Wondercraft Logo" width={32} height={32} unoptimized className="w-8 h-8 object-contain rounded-lg drop-shadow-[0_0_8px_rgba(6,182,212,0.4)] group-hover:scale-105 transition-transform duration-200" />
           <div>
             <h1 className="text-sm font-black text-white tracking-widest uppercase group-hover:text-cyan-400 transition-colors">Wondercraft</h1>
           </div>
-        </a>
-        <a
+        </Link>
+        <Link
           href="/"
           className="text-xs font-bold text-zinc-400 hover:text-cyan-400 hover:border-cyan-500/40 transition-all duration-200 border border-zinc-900 px-4 py-2 rounded-lg bg-zinc-950/60 cursor-pointer"
         >
           Back
-        </a>
+        </Link>
       </div>
 
       <div className="flex-grow max-w-3xl mx-auto w-full relative z-10 space-y-4 flex flex-col justify-center min-h-0">

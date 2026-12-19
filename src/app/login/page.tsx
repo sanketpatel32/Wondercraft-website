@@ -1,11 +1,13 @@
 "use client";
 
+import Image from "next/image";
+import Link from "next/link";
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/Card";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
-import { ShieldAlert, LogIn } from "lucide-react";
+import { LogIn } from "lucide-react";
 import { PageWrapper } from "@/components/PageWrapper";
 
 export default function LoginPage() {
@@ -39,8 +41,8 @@ export default function LoginPage() {
 
       router.push("/dashboard");
       router.refresh();
-    } catch (err: any) {
-      setError(err.message || "Something went wrong.");
+    } catch (err) {
+      setError(err instanceof Error && err.message ? err.message : "Something went wrong.");
     } finally {
       setIsLoading(false);
     }
@@ -53,7 +55,7 @@ export default function LoginPage() {
 
       <div className="mx-auto w-full max-w-md relative z-10 space-y-6">
         <div className="flex flex-col items-center text-center space-y-2">
-          <img src="/wondercraft.png" alt="Wondercraft Logo" className="w-12 h-12 object-contain rounded-lg drop-shadow-[0_0_12px_rgba(6,182,212,0.3)]" />
+          <Image src="/wondercraft.png" alt="Wondercraft Logo" width={48} height={48} unoptimized className="w-12 h-12 object-contain rounded-lg drop-shadow-[0_0_12px_rgba(6,182,212,0.3)]" />
           <h1 className="text-2xl font-black text-white tracking-widest uppercase">Wondercraft</h1>
           <p className="text-xs text-cyan-400 tracking-widest font-semibold uppercase">Security Console Login</p>
         </div>
@@ -104,12 +106,12 @@ export default function LoginPage() {
         </PageWrapper>
 
         <div className="text-center relative z-10">
-          <a
+          <Link
             href="/"
             className="text-xs text-zinc-500 hover:text-cyan-400 transition-colors font-semibold uppercase tracking-wider cursor-pointer"
           >
             &larr; Back to Control Portal
-          </a>
+          </Link>
         </div>
       </div>
     </div>

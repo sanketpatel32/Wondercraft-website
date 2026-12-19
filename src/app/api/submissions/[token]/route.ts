@@ -40,8 +40,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ toke
       submission,
       form,
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }
 
@@ -71,7 +71,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ toke
       message: "Submission status updated successfully",
       submission,
     });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }

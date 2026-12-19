@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -12,7 +13,6 @@ import {
   LogOut,
   Menu,
   X,
-  ShieldAlert,
 } from "lucide-react";
 
 interface SidebarProps {
@@ -53,7 +53,7 @@ export function Sidebar({ user }: SidebarProps) {
   const sidebarContent = (
     <div className="flex flex-col h-full bg-zinc-950 border-r border-zinc-900 text-zinc-300 p-4">
       <div className="flex items-center gap-3 px-2 py-4 mb-6 border-b border-zinc-900">
-        <img src="/wondercraft.png" alt="Wondercraft Logo" className="w-8 h-8 object-contain rounded-lg drop-shadow-[0_0_8px_rgba(6,182,212,0.3)]" />
+        <Image src="/wondercraft.png" alt="Wondercraft Logo" width={32} height={32} unoptimized className="w-8 h-8 object-contain rounded-lg drop-shadow-[0_0_8px_rgba(6,182,212,0.3)]" />
         <div>
           <h1 className="text-md font-bold text-white tracking-wide uppercase">Wondercraft</h1>
           <p className="text-[10px] text-cyan-400 tracking-widest font-semibold uppercase">Server Console</p>
@@ -105,7 +105,7 @@ export function Sidebar({ user }: SidebarProps) {
     <>
       <div className="lg:hidden flex items-center justify-between p-4 bg-zinc-950 border-b border-zinc-900 text-white w-full">
         <div className="flex items-center gap-2">
-          <img src="/wondercraft.png" alt="Wondercraft Logo" className="w-6 h-6 object-contain rounded" />
+          <Image src="/wondercraft.png" alt="Wondercraft Logo" width={24} height={24} unoptimized className="w-6 h-6 object-contain rounded" />
           <span className="font-bold tracking-wide">Wondercraft</span>
         </div>
         <button

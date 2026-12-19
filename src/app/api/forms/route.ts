@@ -37,8 +37,8 @@ export async function GET() {
       .sort({ createdAt: -1 });
 
     return NextResponse.json(forms);
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }
 
@@ -67,7 +67,7 @@ export async function POST(request: Request) {
       message: "Form created successfully",
       form,
     }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ error: error.message || "Server Error" }, { status: 500 });
+  } catch {
+    return NextResponse.json({ error: "Server Error" }, { status: 500 });
   }
 }

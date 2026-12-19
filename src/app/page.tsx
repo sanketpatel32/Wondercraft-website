@@ -1,6 +1,7 @@
+import Image from "next/image";
 import React from "react";
 import Link from "next/link";
-import { ShieldAlert, Terminal, Search, Key, ChevronRight } from "lucide-react";
+import { Terminal, Search, Key, ChevronRight } from "lucide-react";
 
 export default function Home() {
   return (
@@ -12,7 +13,7 @@ export default function Home() {
       {/* Top Navbar */}
       <header className="w-full max-w-7xl mx-auto px-6 py-6 flex items-center justify-between border-b border-zinc-900/60 relative z-10">
         <div className="flex items-center gap-2.5">
-          <img src="/wondercraft.png" alt="Wondercraft Logo" className="w-8 h-8 object-contain rounded-lg drop-shadow-[0_0_8px_rgba(6,182,212,0.2)]" />
+          <Image src="/wondercraft.png" alt="Wondercraft Logo" width={32} height={32} unoptimized className="w-8 h-8 object-contain rounded-lg drop-shadow-[0_0_8px_rgba(6,182,212,0.2)]" />
           <div>
             <h1 className="text-md font-bold text-white tracking-wide uppercase">Wondercraft</h1>
             <p className="text-[10px] text-cyan-400 tracking-widest font-semibold uppercase">Server Console</p>
